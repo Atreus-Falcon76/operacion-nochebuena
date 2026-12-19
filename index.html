@@ -35,7 +35,7 @@ main{isolation:isolate}#room svg{position:absolute;inset:0;width:100%;height:100
 @media(max-height:480px) and (orientation:landscape){.content #card{width:min(40vw, calc(77dvh * .75))}.letter-copy p{font-size:clamp(7px,3.1cqw,13px)}}
 .group-party{position:fixed;z-index:24;left:50%;bottom:1dvh;transform:translateX(-50%);width:min(82vw,460px,48dvh);aspect-ratio:480/410;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 5px #0007)}
 #countdown{font:600 clamp(10px,2.7vw,14px) system-ui;color:#ffe5a7;margin:4px 0}#window-snow{position:absolute;overflow:hidden;pointer-events:none;opacity:.65}#window-snow .snow{position:absolute;z-index:0;animation-name:windowFall} @keyframes windowFall{to{transform:translate(18px,55dvh)}}@media(prefers-reduced-motion:reduce){#window-snow{display:none}}
-#response a{color:#24513d;font-weight:bold;text-decoration:underline;display:inline-block;padding:3px 4px}.pet.scene-hidden{pointer-events:none!important}.letter-copy .rsvp button{touch-action:manipulation}#enter:disabled{opacity:.75;cursor:wait}body:has(#card:not([hidden])) .content{position:relative;z-index:23;pointer-events:none}body:has(#card:not([hidden])) #card{pointer-events:auto}@media(max-width:600px) and (orientation:portrait){.content #card{width:min(94vw,calc(70dvh * .75),470px)}.letter-copy .action{min-height:28px}.letter-copy{inset:28% 7% 26%}}</style></head><body><section id="home" aria-label="Portada"><img src="escena.webp" alt="Boston, Lion y Jalapeño en su taller navideño"><button id="enter" class="action">Entrar en la aventura ✦</button></section><main hidden><div id="room" aria-hidden="true"><div class="window"></div><div class="floor"></div></div>
+.pet.scene-hidden{pointer-events:none!important}.letter-copy .rsvp button{touch-action:manipulation}#enter:disabled{opacity:.75;cursor:wait}body:has(#card:not([hidden])) .content{position:relative;z-index:23;pointer-events:none}body:has(#card:not([hidden])) #card{pointer-events:auto}@media(max-width:600px) and (orientation:portrait){.content #card{width:min(94vw,calc(70dvh * .75),470px)}.letter-copy .action{min-height:28px}.letter-copy{inset:28% 7% 26%}}</style></head><body><section id="home" aria-label="Portada"><img src="escena.webp" alt="Boston, Lion y Jalapeño en su taller navideño"><button id="enter" class="action">Entrar en la aventura ✦</button></section><main hidden><div id="room" aria-hidden="true"><div class="window"></div><div class="floor"></div></div>
 <button class="room-prop" id="fireplace" aria-label="Chimenea: llamar a Lion"><img src="fireplace.webp" alt=""><i class="fire-glow"></i></button>
 <button class="room-prop" id="tree" aria-label="Árbol: travesura de Jalapeño"><img src="tree.webp" alt=""><i class="tree-glow"></i></button>
 <button class="room-prop" id="bed" aria-label="Camita de Lion"><img src="bed.webp" alt=""></button>
@@ -60,14 +60,13 @@ let rsvpPending=false;
 function respond(yes){
  if(rsvpPending)return;
  const response=$('response');response.replaceChildren();
- const link=document.createElement('a');link.href='https://wa.me/34643774286?text='+encodeURIComponent(yes?'¡Hola, Fabi y Lau! 🎄 Confirmo mi asistencia a la cena de Nochebuena del 24 de diciembre. ¡Nos vemos!':'¡Hola, Fabi y Lau! Gracias por la invitación 🎄 No podré asistir a la cena de Nochebuena. ¡Un abrazo!');
- link.textContent='Abrir WhatsApp si no se abre automáticamente';
+ const whatsappUrl='https://wa.me/34643774286?text='+encodeURIComponent(yes?'¡Hola, Fabi y Lau! 🎄 Confirmo mi asistencia a la cena de Nochebuena del 24 de diciembre. ¡Nos vemos!':'¡Hola, Fabi y Lau! Gracias por la invitación 🎄 No podré asistir a la cena de Nochebuena. ¡Un abrazo!');
  const buttons=['yes','no','replay'].map($);
  rsvpPending=true;buttons.forEach(b=>b.disabled=true);
  response.textContent=yes?'¡Celebramos tu asistencia!':'Gracias por avisarnos.';
  let delay=0;
  if(yes){delay=finalParty();}else{cancelScene();act(pets[0],'idle',2000);say('Boston: Te guardaremos un abrazo.');delay=2000;}
- setTimeout(()=>{rsvpPending=false;buttons.forEach(b=>b.disabled=false);response.replaceChildren(link);window.location.assign(link.href);},delay);
+ setTimeout(()=>{rsvpPending=false;buttons.forEach(b=>b.disabled=false);response.textContent='';window.location.assign(whatsappUrl);},delay);
 }
 $('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);
 
