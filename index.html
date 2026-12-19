@@ -56,7 +56,20 @@ for(const p of pets)p.el.onclick=()=>{if(story||roomJob)cancelScene();if(p.i===0
 let audio=null,music=false,timer=null,beat=0;const melody=[64,64,64,64,64,64,64,67,60,62,64,null,65,65,65,65,65,64,64,64,64,62,62,64,62,67];function note(n,vol=.035,d=.24){if(!audio||audio.state!=='running'||n===null)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(vol,audio.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d+.02)}function effect(i){if(music){note([76,55,84][i],.06,.35);setTimeout(()=>{if(music)note([79,52,88][i],.04,.2)},110)}}async function startMusic(){if(music)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();await audio.resume();if(music)return;music=true;timer=setInterval(()=>{if(!document.hidden)note(melody[beat++%melody.length],.018)},340);}catch(e){}}$('enter').onclick=async()=>{if($('enter').disabled)return;$('enter').disabled=true;startMusic();await Promise.race([Promise.allSettled([...Object.values(frames),...partyFrames].map(im=>im.decode())),new Promise(r=>setTimeout(r,1800))]);$('enter').disabled=false;$('home').hidden=true;document.querySelector('main').hidden=false;resetPositions();startMusic();say('Boston: ¡Bienvenido al taller!');$('open').focus({preventScroll:true});};function celebrate(){if(!paused){act(pets[0],'wave',2200);act(pets[1],'yawn',1800);target(pets[2]);}effect(0);say('¡Misión Nochebuena cumplida!')}$('open').addEventListener('click',celebrate);$('seal').addEventListener('click',celebrate);
 
 function capStory(){if(!canStory())return;beginScene();const [b,l,j]=pets;act(j,'gift',2300);say('¡He encontrado un regalo!',j);say('¡Devuélvelo!',b);act(l,'sleep',2200);later(()=>{target(j);target(b);},2400);later(cancelScene,4500)}setInterval(capStory,14000);
-function respond(yes){const response=$('response');response.replaceChildren();const link=document.createElement('a');link.href='https://wa.me/34643774286?text='+encodeURIComponent(yes?'¡Hola, Fabi y Lau! 🎄 Confirmo mi asistencia a la cena de Nochebuena del 24 de diciembre. ¡Nos vemos!':'¡Hola, Fabi y Lau! Gracias por la invitación 🎄 No podré asistir a la cena de Nochebuena. ¡Un abrazo!');link.target='_blank';link.rel='noopener noreferrer';link.textContent=yes?'Enviar confirmación por WhatsApp':'Avisar por WhatsApp';response.append(link);if(yes){finalParty()}else{cancelScene();act(pets[0],'idle',2000);say('Boston: Te guardaremos un abrazo.')}}$('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);
+let rsvpPending=false;
+function respond(yes){
+ if(rsvpPending)return;
+ const response=$('response');response.replaceChildren();
+ const link=document.createElement('a');link.href='https://wa.me/34643774286?text='+encodeURIComponent(yes?'¡Hola, Fabi y Lau! 🎄 Confirmo mi asistencia a la cena de Nochebuena del 24 de diciembre. ¡Nos vemos!':'¡Hola, Fabi y Lau! Gracias por la invitación 🎄 No podré asistir a la cena de Nochebuena. ¡Un abrazo!');
+ link.textContent='Abrir WhatsApp si no se abre automáticamente';
+ const buttons=['yes','no','replay'].map($);
+ rsvpPending=true;buttons.forEach(b=>b.disabled=true);
+ response.textContent=yes?'¡Celebramos tu asistencia!':'Gracias por avisarnos.';
+ let delay=0;
+ if(yes){delay=finalParty();}else{cancelScene();act(pets[0],'idle',2000);say('Boston: Te guardaremos un abrazo.');delay=2000;}
+ setTimeout(()=>{rsvpPending=false;buttons.forEach(b=>b.disabled=false);response.replaceChildren(link);window.location.assign(link.href);},delay);
+}
+$('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);
 
 function magicBurst(el,count){if(reduced)return;const r=el.getBoundingClientRect(),layer=$('magic');const frag=document.createDocumentFragment();for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,d=45+Math.random()*Math.min(innerWidth*.45,230);const n=document.createElement('span');n.className='spark';n.textContent=['✦','✧','★','·'][i%4];for(const [k,v] of Object.entries({x:r.left+r.width/2+'px',y:r.top+r.height/2+'px',dx:Math.cos(a)*d+'px',dy:Math.sin(a)*d+'px',size:10+Math.random()*16+'px',delay:Math.random()*.22+'s'}))n.style.setProperty('--'+k,v);frag.append(n);setTimeout(()=>n.remove(),1500)}layer.append(frag);const glow=document.createElement('div');glow.className='cinema-glow';document.body.append(glow);setTimeout(()=>glow.remove(),1400)}
 function chime(){startMusic().then(()=>{[72,76,79,84].forEach((n,i)=>setTimeout(()=>note(n,.035,.5),i*100))})}
@@ -82,8 +95,8 @@ setInterval(duoStory,27000);document.addEventListener('visibilitychange',()=>{if
 const partyFrames=Array.from({length:8},(_,i)=>{const im=new Image();im.src=`sprites/party-${i}.webp`;return im});
 function finalParty(){
  cancelScene();chime();magicBurst($('card'),48);
- if(reduced){say('¡Te esperamos!',pets[0]);return;}
- if(!partyFrames.every(im=>im.complete&&im.naturalWidth)){oldFinalParty();return;}
+ if(reduced){say('¡Te esperamos!',pets[0]);return 0;}
+ if(!partyFrames.every(im=>im.complete&&im.naturalWidth)){oldFinalParty();return 2200;}
  beginScene();const group=document.createElement('img');group.className='group-party';group.alt='';group.src=partyFrames[0].src;document.body.append(group);
  const [b,l,j]=pets;for(const p of pets){const [w,h]=bounds(p);p.tx=clamp(innerWidth/2-p.el.offsetWidth/2+(p.i-1)*Math.min(100,innerWidth*.22),0,w);p.ty=h;p.fast=true;}
  group.hidden=true;
@@ -91,6 +104,7 @@ function finalParty(){
  const sequence=[0,1,2,3,4,5,2,3,4,5,6,7];sequence.forEach((f,i)=>later(()=>{group.src=partyFrames[f].src;if(i===2||i===7)note(79,.04,.3)},1300+i*260));
  later(()=>{magicBurst(group,24);},3900);
  later(()=>{cancelScene();say('¡Te esperamos en Nochebuena!',b);},5100);
+ return 5100;
 }
 
 for(let i=0;i<12;i++){const im=new Image();im.src=`sprites/boston-spin-${i}.webp`;frames[`boston-spin-${i}`]=im;}
